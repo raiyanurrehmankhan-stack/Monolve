@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monolve | One solution for your many problems</title>
+<meta name="description" content="Monolve is a software and IT services company in Karachi, Pakistan. We build web apps, PWAs and management systems that replace many tools with one.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="36" height="36"><span>Monolve</span></a>
+    <nav aria-label="Main">
+      <a href="#services">Services</a>
+      <a href="#products">Products</a>
+      <a href="#process">Process</a>
+      <a href="#about">About</a>
+      <a class="nav-cta" href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <h1>One solution for your many problems.</h1>
+        <p>Monolve designs and builds web apps, progressive web apps and management systems that replace a pile of separate tools with one reliable system.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#contact">Contact us</a>
+          <a class="btn btn-ghost" href="#products">See our products</a>
+        </div>
+      </div>
+      <svg class="hero-art" viewBox="0 0 600 420" role="img" aria-label="Many tangled lines merging into one clean line">
+        <defs>
+          <linearGradient id="g" x1="0" x2="1">
+            <stop offset="0" stop-color="#6366F1"/><stop offset=".55" stop-color="#2F6BFF"/><stop offset="1" stop-color="#22D3EE"/>
+          </linearGradient>
+        </defs>
+        <g class="tangle" fill="none" stroke="#8B93D9" stroke-width="2" stroke-linecap="round" opacity=".55">
+          <path pathLength="1" d="M0 60C120 20 180 160 300 200"/>
+          <path pathLength="1" d="M0 140C100 220 200 90 300 200"/>
+          <path pathLength="1" d="M0 220C140 180 160 300 300 200"/>
+          <path pathLength="1" d="M0 300C120 380 200 260 300 200"/>
+          <path pathLength="1" d="M0 380C140 330 220 330 300 200"/>
+        </g>
+        <path class="one" pathLength="1" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round" d="M300 200C400 200 430 110 520 110C570 110 590 150 590 205"/>
+        <circle class="dot" cx="590" cy="262" r="9" fill="#22D3EE"/>
+      </svg>
+    </div>
+  </section>
+
+  <section id="services" class="section">
+    <div class="wrap">
+      <h2>What we build</h2>
+      <p class="lead">Software for organizations that are tired of juggling spreadsheets, apps and manual work.</p>
+      <div class="services" id="services-list"></div>
+    </div>
+  </section>
+
+  <section id="products" class="section alt">
+    <div class="wrap">
+      <h2>Our products</h2>
+      <p class="lead">Ready-made systems we have built ourselves. Demos use sample data only.</p>
+      <div class="products" id="products-list"></div>
+    </div>
+  </section>
+
+  <section id="process" class="section">
+    <div class="wrap">
+      <h2>How we work</h2>
+      <ol class="steps" id="steps-list"></ol>
+    </div>
+  </section>
+
+  <section id="about" class="section alt">
+    <div class="wrap narrow">
+      <h2>About Monolve</h2>
+      <p>Monolve builds software that turns many scattered problems into one simple solution. Our own products, covering wellbeing, healthcare and fitness, are how we put that idea into practice.</p>
+      <p>The company is led by its founder, Raiyan ur Rehman Khan. We are based in Karachi, Pakistan, and ready to work with clients anywhere.</p>
+    </div>
+  </section>
+
+  <section id="contact" class="section contact">
+    <div class="wrap narrow">
+      <h2>Tell us what is slowing you down</h2>
+      <p>Describe the problem in a few lines and we will tell you whether one system can solve it.</p>
+      <div class="actions">
+        <a class="btn btn-primary" id="mail-btn" href="#">Email us</a>
+        <a class="btn btn-ghost light" id="li-btn" href="#" target="_blank" rel="noopener">Follow on LinkedIn</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>&copy; <span id="year"></span> Monolve. Karachi, Pakistan.</span>
+    <span>One solution for your many problems.</span>
+  </div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
