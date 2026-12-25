@@ -1,0 +1,21 @@
+{
+  "name": "monolve-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Monolve API and web server",
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --env-file=.env --watch src/server.js",
+    "test": "node --test --test-concurrency=1"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "pg": "^8.23.1"
+  }
+}

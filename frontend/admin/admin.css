@@ -1,0 +1,24 @@
+.admin{padding-top:48px;padding-bottom:64px;min-height:calc(100vh - 65px)}
+.admin h1{color:var(--indigo);font-size:1.8rem;letter-spacing:-.015em}
+.login{max-width:380px;margin:0 auto;display:grid;gap:20px}
+.login .btn{justify-self:start}
+.admin .field input{border:1px solid var(--muted)}
+.plain{font:inherit;font-size:15px;font-weight:500;color:var(--indigo);background:none;border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer}
+.plain:hover:not(:disabled){border-color:var(--blue)}
+.plain:disabled{opacity:.5;cursor:default}
+.plain[aria-pressed=true]{background:var(--indigo);color:#fff}
+.plain.danger{color:#B42318}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 10px}
+.enquiry{padding:26px 0;border-bottom:1px solid var(--line)}
+.enquiry h2{font-size:1.15rem;overflow-wrap:anywhere}
+.enquiry .meta{color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
+.enquiry .meta a{color:var(--blue)}
+.enquiry .body{margin:12px 0 16px;max-width:75ch;white-space:pre-wrap;overflow-wrap:anywhere}
+.enquiry .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.enquiry select{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--muted);border-radius:10px;padding:6px 10px}
+.empty{color:var(--muted);padding:32px 0}
+.pager{display:flex;align-items:center;gap:16px;margin-top:24px}
+.notice{color:#B42318;margin:20px auto 0}
+.notice:empty{display:none}
+#login:not([hidden]) ~ .notice{max-width:380px}
+[hidden]{display:none!important}

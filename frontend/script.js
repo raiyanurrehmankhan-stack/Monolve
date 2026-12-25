@@ -46,3 +46,55 @@ el("steps-list").innerHTML = steps.map(([t, d]) =>
 el("mail-btn").href = "mailto:" + CONFIG.email + "?subject=Project%20enquiry%20for%20Monolve";
 el("li-btn").href = CONFIG.linkedin;
 el("year").textContent = new Date().getFullYear();
+
+// Contact form
+const form = el("enquiry-form");
+const formStatus = el("form-status");
+
+const showErrors = (fields = {}) => {
+  for (const name of ["name", "email", "company", "message"]) {
+    el("e-" + name).textContent = fields[name] || "";
+    form.elements[name].removeAttribute("aria-invalid");
+    if (fields[name]) form.elements[name].setAttribute("aria-invalid", "true");
+  }
+};
+
+const showStatus = (text, kind) => {
+  formStatus.textContent = text;
+  formStatus.className = "form-status full " + kind;
+};
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = form.querySelector("button");
+  if (button.disabled) return;
+  button.disabled = true;
+  button.textContent = "Sending…";
+  showErrors();
+  showStatus("", "");
+  try {
+    const res = await fetch("/api/enquiries", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 201) {
+      form.reset();
+      showStatus("Thank you. Your message has been received and we will reply by email.", "ok");
+    } else if (body.fields) {
+      showErrors(body.fields);
+      showStatus(body.error, "bad");
+      form.querySelector("[aria-invalid=true]").focus();
+    } else {
+      throw new Error(body.error || "Your message could not be sent.");
+    }
+  } catch (error) {
+    // fetch reports a lost connection as a TypeError
+    const reason = error instanceof TypeError ? "We could not reach the server." : error.message;
+    showStatus(`${reason} You can also email us at ${CONFIG.email}.`, "bad");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Send message";
+  }
+});

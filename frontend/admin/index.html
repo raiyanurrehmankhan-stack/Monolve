@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Enquiries | Monolve</title>
+<link rel="icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="36" height="36"><span>Monolve</span></a>
+    <button class="plain" id="logout" hidden>Sign out</button>
+  </div>
+</header>
+<main class="wrap admin">
+  <form id="login" class="login" hidden>
+    <h1>Sign in</h1>
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-primary" type="submit">Sign in</button>
+  </form>
+  <section id="inbox" hidden>
+    <h1>Enquiries</h1>
+    <div class="filters" id="filters" role="group" aria-label="Filter by status"></div>
+    <div id="list"></div>
+    <div class="pager" id="pager" hidden>
+      <button class="plain" id="prev">Newer</button>
+      <span id="page-label"></span>
+      <button class="plain" id="next">Older</button>
+    </div>
+  </section>
+  <p class="notice" id="notice" role="alert"></p>
+</main>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

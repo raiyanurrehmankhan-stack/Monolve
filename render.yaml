@@ -1,0 +1,35 @@
+# Render Blueprint: one web service (website + API) and one PostgreSQL database.
+services:
+  - type: web
+    name: monolve
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --omit=dev --prefix backend
+    startCommand: node backend/src/server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: monolve-db
+          property: connectionString
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      - key: ALLOWED_ORIGINS
+        value: https://monolve.vercel.app
+
+databases:
+  - name: monolve-db
+    # Free databases expire after 30 days. Use basic-256mb or larger to keep data.
+    plan: free
+    region: singapore
+    postgresMajorVersion: "17"
+    ipAllowList: []

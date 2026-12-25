@@ -90,8 +90,37 @@
     <div class="wrap narrow">
       <h2>Tell us what is slowing you down</h2>
       <p>Describe the problem in a few lines and we will tell you whether one system can solve it.</p>
+      <form class="form" id="enquiry-form" action="/api/enquiries" method="post" novalidate>
+        <div class="field">
+          <label for="f-name">Name</label>
+          <input id="f-name" name="name" autocomplete="name" maxlength="100" required aria-describedby="e-name">
+          <span class="err" id="e-name"></span>
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="e-email">
+          <span class="err" id="e-email"></span>
+        </div>
+        <div class="field full">
+          <label for="f-company">Company <small>(optional)</small></label>
+          <input id="f-company" name="company" autocomplete="organization" maxlength="150" aria-describedby="e-company">
+          <span class="err" id="e-company"></span>
+        </div>
+        <div class="field full">
+          <label for="f-message">What is slowing you down?</label>
+          <textarea id="f-message" name="message" rows="5" maxlength="5000" required aria-describedby="e-message"></textarea>
+          <span class="err" id="e-message"></span>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="f-ref">Leave this empty</label>
+          <input id="f-ref" name="hp_ref" tabindex="-1" autocomplete="off">
+        </div>
+        <button class="btn btn-primary full" type="submit">Send message</button>
+        <p class="form-status full" id="form-status" role="status"></p>
+      </form>
+      <p class="or">Prefer another way?</p>
       <div class="actions">
-        <a class="btn btn-primary" id="mail-btn" href="#">Email us</a>
+        <a class="btn btn-ghost light" id="mail-btn" href="#">Email us</a>
         <a class="btn btn-ghost light" id="li-btn" href="#" target="_blank" rel="noopener">Follow on LinkedIn</a>
       </div>
     </div>
