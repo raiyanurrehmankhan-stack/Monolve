@@ -59,6 +59,9 @@ In the Render Dashboard choose **New > Blueprint** and select this repository. R
 asks for `ADMIN_EMAIL`, and generates `ADMIN_PASSWORD`. Find the password under the `monolve` service's
 **Environment** page. Later pushes to the connected branch deploy automatically.
 
+Automatic deploys need GitHub connected under **Account Settings > Git Deployment Credentials**, with access to
+this repository. If a push does not start a deploy, use **Manual Deploy > Deploy latest commit** on the service.
+
 Free plan limits: the service sleeps after 15 minutes without traffic, so the next visit is slow, and
 **a free database expires 30 days after creation**. Upgrade the database before then to keep your enquiries.
 
