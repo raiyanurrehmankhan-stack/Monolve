@@ -15,9 +15,10 @@ const services = [
   ["Custom software", "Tailored builds when an off-the-shelf product does not fit."]
 ];
 
+// Name, description, demo link ("" while in progress), text shown without a link, optional highlight
 const products = [
+  ["CareSync", "Hospital and pharmacy management combined in one system, so patients and staff deal with one flow instead of two.", CONFIG.caresyncUrl, "Demo coming soon", "Our first project"],
   ["FocusNest", "A progressive web app that helps people recover their focus and manage screen time.", CONFIG.focusnestUrl, "Live demo"],
-  ["CareSync", "Hospital and pharmacy management combined in one system, so patients and staff deal with one flow instead of two.", CONFIG.caresyncUrl, "Demo link coming soon"],
   ["Gym Management System", "A feature-rich platform for running a gym: members, plans, attendance and more, in a single place.", CONFIG.gymUrl, "Demo coming soon"]
 ];
 
@@ -33,11 +34,11 @@ const el = id => document.getElementById(id);
 el("services-list").innerHTML = services.map(([t, d]) =>
   `<div><h3>${t}</h3><p>${d}</p></div>`).join("");
 
-el("products-list").innerHTML = products.map(([name, desc, url, label]) => `
+el("products-list").innerHTML = products.map(([name, desc, url, label, highlight]) => `
   <article class="product">
-    <div><h3>${name}</h3><span class="tag ${url ? "" : "soon"}">${url ? "Live" : "In progress"}</span></div>
+    <div><h3>${name}</h3><span class="tag ${url ? "" : "soon"}">${url ? "Live" : "In progress"}${highlight ? " · " + highlight : ""}</span></div>
     <p>${desc}</p>
-    ${url ? `<a class="link" href="${url}" target="_blank" rel="noopener">View demo</a>` : `<span class="note">${label}</span>`}
+    ${url ? `<a class="link" href="${url}" target="_blank" rel="noopener" aria-label="View live demo of ${name}">View live demo</a>` : `<span class="note">${label}</span>`}
   </article>`).join("");
 
 el("steps-list").innerHTML = steps.map(([t, d]) =>
