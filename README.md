@@ -44,14 +44,14 @@ TEST_DATABASE_URL=postgres://user:password@localhost:5432/monolve_test npm test
 | GET | `/healthz` | public | The process is running (Render health check) |
 | GET | `/api/health` | public | The database is reachable and migrated |
 | POST | `/api/enquiries` | public, rate limited | Submit the contact form |
-| POST | `/api/auth/login` | public, rate limited | Sign in |
+| POST | `/api/auth/login` | public, growing waits | Sign in |
 | POST | `/api/auth/logout` | public | Sign out |
 | GET | `/api/auth/me` | admin | Current account |
 | GET | `/api/admin/enquiries?status=&page=` | admin | List enquiries |
 | PATCH | `/api/admin/enquiries/:id` | admin | Set status: `new`, `replied` or `closed` |
 | DELETE | `/api/admin/enquiries/:id` | admin | Delete an enquiry |
 
-Tables: `enquiries`, `admins`, `sessions`, and `schema_migrations`.
+Tables: `enquiries`, `admins`, `sessions`, `login_attempts`, and `schema_migrations`.
 
 ## Deploy on Render
 
@@ -69,5 +69,7 @@ Free plan limits: the service sleeps after 15 minutes without traffic, so the ne
 
 - **Site text, email address, demo links:** the arrays and `CONFIG` at the top of `frontend/script.js`.
 - **Admin email or password:** change it on Render's Environment page. The account updates on restart and all sessions end.
+- **Sign-in limits:** from the 5th wrong password the waits are 15 seconds, 30 seconds, 1, 5 and 15 minutes. The 10th
+  locks sign-in from that internet connection until `ADMIN_PASSWORD` is changed. Other connections are not affected.
 - **Database changes:** add a new numbered file to `backend/migrations/`. Never edit one that has been deployed.
 - **Dependencies:** run `npm outdated` and `npm audit` in `backend/`, then the tests.

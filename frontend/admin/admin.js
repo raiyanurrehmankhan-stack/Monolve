@@ -14,7 +14,7 @@ async function api(path, options = {}) {
   }
   if (res.status === 204) return null;
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(body.error || "Something went wrong."), { status: res.status });
+  if (!res.ok) throw Object.assign(new Error(body.error || "Something went wrong."), { status: res.status, retryAfter: body.retryAfter });
   return body;
 }
 
@@ -113,11 +113,42 @@ async function load() {
 el("prev").addEventListener("click", () => run(() => { view.page--; return load(); }));
 el("next").addEventListener("click", () => run(() => { view.page++; return load(); }));
 
+// Keeps the sign-in button off, counting down, until the server will accept another try.
+function holdLogin(seconds) {
+  const button = el("login").querySelector("button");
+  const until = Date.now() + seconds * 1000;
+  button.disabled = true;
+  const tick = () => {
+    const left = Math.ceil((until - Date.now()) / 1000);
+    if (left <= 0) {
+      clearInterval(timer);
+      button.disabled = false;
+      button.textContent = "Sign in";
+      return;
+    }
+    button.textContent = "Try again in " + (left < 60 ? `${left}s` : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`);
+  };
+  const timer = setInterval(tick, 250);
+  tick();
+}
+
 el("login").addEventListener("submit", event => {
   event.preventDefault();
   const form = event.target;
+  const button = form.querySelector("button");
+  if (button.disabled) return;
+  button.disabled = true;
   run(async () => {
-    await api("/auth/login", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+    let wait;
+    try {
+      await api("/auth/login", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+    } catch (error) {
+      wait = error.retryAfter;
+      throw error;
+    } finally {
+      button.disabled = false;
+      if (wait) holdLogin(wait);
+    }
     form.reset();
     await load();
   });

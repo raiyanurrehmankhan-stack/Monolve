@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { createApp } from '../src/app.js';
-import { syncAdmin } from '../src/auth.js';
+import { countLoginAttempt, syncAdmin } from '../src/auth.js';
 import { createPool, migrate } from '../src/db.js';
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -21,7 +21,7 @@ let server, base;
 let ip = 0;
 
 before(async () => {
-  await pool.query('DROP TABLE IF EXISTS sessions, admins, enquiries, schema_migrations');
+  await pool.query('DROP TABLE IF EXISTS sessions, admins, enquiries, login_attempts, schema_migrations');
   await migrate(pool);
   await migrate(pool); // running twice must be harmless
   await syncAdmin(pool, config);
@@ -137,10 +137,44 @@ test('expired sessions are refused', async () => {
   assert.equal((await call('/api/auth/me', { headers })).status, 401);
 });
 
-test('limits failed logins', async () => {
-  const codes = [];
-  for (let i = 0; i < 11; i++) codes.push((await login('wrong')).status);
-  assert.deepEqual([codes[9], codes[10]], [401, 429]);
+test('wrong passwords bring growing waits, then a lock', async () => {
+  const skipWait = () => pool.query("UPDATE login_attempts SET blocked_until = now() WHERE address = $1", [`10.0.0.${ip}`]);
+  const waits = [];
+  for (let i = 0; i < 9; i++) {
+    const res = await login('wrong');
+    assert.equal(res.status, 401);
+    const { retryAfter } = await res.json();
+    waits.push(retryAfter);
+    if (retryAfter) {
+      const early = await login(); // even the right password has to wait
+      assert.equal(early.status, 429);
+      assert.ok(Number(early.headers.get('retry-after')) <= retryAfter);
+      await skipWait();
+    }
+  }
+  assert.deepEqual(waits, [null, null, null, null, 15, 30, 60, 300, 900]);
+  assert.equal((await (await login('wrong')).json()).locked, true);
+  assert.equal((await (await login()).json()).locked, true);
+
+  ip++; // another connection is not affected
+  assert.equal((await login()).status, 200);
+  ip--;
+  await syncAdmin(pool, { ...config, adminPassword: 'a brand new password' }); // a new password unlocks
+  assert.equal((await login('a brand new password')).status, 200);
+  await syncAdmin(pool, config);
+});
+
+test('a successful login or a quiet day restarts the count', async () => {
+  for (let i = 0; i < 4; i++) await login('wrong');
+  assert.equal((await login()).status, 200);
+  assert.equal((await (await login('wrong')).json()).retryAfter, null);
+  await pool.query("UPDATE login_attempts SET failures = 9, last_attempt = now() - interval '25 hours' WHERE address = $1", [`10.0.0.${ip}`]);
+  assert.equal((await (await login('wrong')).json()).retryAfter, null);
+});
+
+test('parallel tries cannot skip a wait', async () => {
+  const results = await Promise.all(Array.from({ length: 20 }, () => countLoginAttempt(pool, 'parallel')));
+  assert.equal(results.filter(r => r.allowed).length, 5);
 });
 
 test('admin can list, filter, page, update and delete', async () => {

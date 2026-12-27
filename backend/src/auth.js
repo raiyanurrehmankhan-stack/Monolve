@@ -32,7 +32,44 @@ export async function syncAdmin(pool, { adminEmail, adminPassword }) {
      ON CONFLICT (email) DO UPDATE SET password_hash = $2, updated_at = now() RETURNING id`,
     [adminEmail, hash]);
   await pool.query('DELETE FROM sessions WHERE admin_id = $1', [id]);
+  await pool.query('DELETE FROM login_attempts'); // a new password also lifts every lock
 }
+
+// Four free tries, then growing waits, then a lock that only a new password lifts.
+// Counted per visitor address and not per account, because the admin email is public:
+// otherwise any stranger could lock the owner out.
+const FREE_TRIES = 4;
+const WAITS = [15, 30, 60, 300, 900];
+
+// Counts the try before the password is checked, so parallel requests cannot skip a wait.
+// Returns { allowed, locked, wait } where wait is in seconds.
+export async function countLoginAttempt(pool, address) {
+  const { rows: [counted] } = await pool.query(
+    `INSERT INTO login_attempts AS a (address, failures) VALUES ($1, 1)
+     ON CONFLICT (address) DO UPDATE SET
+       last_attempt = now(),
+       failures = CASE WHEN a.last_attempt < now() - interval '24 hours' THEN 1 ELSE a.failures + 1 END,
+       blocked_until = CASE
+         WHEN a.last_attempt < now() - interval '24 hours' OR a.failures < $2 THEN NULL
+         WHEN a.failures - $2 >= cardinality($3::int[]) THEN 'infinity'::timestamptz
+         ELSE now() + make_interval(secs => ($3::int[])[a.failures - $2 + 1]) END
+     WHERE a.blocked_until IS NULL OR a.blocked_until <= now()
+     RETURNING failures`,
+    [address, FREE_TRIES, WAITS]);
+  if (counted) {
+    const step = counted.failures - FREE_TRIES - 1;
+    return { allowed: true, locked: step >= WAITS.length, wait: WAITS[step] ?? null };
+  }
+  const { rows: [blocked] } = await pool.query(
+    `SELECT blocked_until = 'infinity' AS locked,
+       CASE WHEN blocked_until < 'infinity'
+         THEN greatest(1, ceil(extract(epoch FROM blocked_until - now())))::int END AS wait
+     FROM login_attempts WHERE address = $1`, [address]);
+  return { allowed: false, locked: blocked?.locked ?? false, wait: blocked?.wait ?? 1 };
+}
+
+export const clearLoginAttempts = (pool, address) =>
+  pool.query('DELETE FROM login_attempts WHERE address = $1', [address]);
 
 export async function checkCredentials(pool, email, password) {
   const { rows: [admin] } = await pool.query(

@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
-import { checkCredentials, endSession, requireAdmin, startSession } from './auth.js';
+import { checkCredentials, clearLoginAttempts, countLoginAttempt, endSession, requireAdmin, startSession } from './auth.js';
 import { logger } from './logger.js';
 import { parseEnquiry, parseId, STATUSES } from './validation.js';
 
@@ -61,15 +61,16 @@ function apiRouter({ pool, config, state }) {
   const api = express.Router();
   const admin = requireAdmin(pool);
 
-  const limiter = (windowMinutes, limit, message, options) => rateLimit({
+  const addressOf = req => ipKeyGenerator(
+    (config.clientIpHeader && req.headers[config.clientIpHeader]) || req.socket.remoteAddress);
+
+  const limiter = (windowMinutes, limit, message) => rateLimit({
     windowMs: windowMinutes * 60 * 1000,
     limit,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
-    keyGenerator: req => ipKeyGenerator(
-      (config.clientIpHeader && req.headers[config.clientIpHeader]) || req.socket.remoteAddress),
-    message: { error: message },
-    ...options
+    keyGenerator: addressOf,
+    message: { error: message }
   });
 
   api.use((req, res, next) => {
@@ -116,18 +117,31 @@ function apiRouter({ pool, config, state }) {
       res.status(201).json({ id: row.id });
     });
 
-  api.post('/auth/login',
-    limiter(15, 10, 'Too many failed sign-in attempts. Please try again in 15 minutes.', { skipSuccessfulRequests: true }),
-    async (req, res) => {
-      const { email, password } = req.body ?? {};
-      if (typeof email !== 'string' || typeof password !== 'string' || !email || !password || password.length > 1000) {
-        return res.status(400).json({ error: 'Enter your email and password.' });
+  api.post('/auth/login', async (req, res) => {
+    const { email, password } = req.body ?? {};
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password || password.length > 1000) {
+      return res.status(400).json({ error: 'Enter your email and password.' });
+    }
+    const address = addressOf(req);
+    const attempt = await countLoginAttempt(pool, address);
+    const refuse = (status, error) => {
+      if (attempt.locked) {
+        return res.status(429).json({
+          error: 'Sign-in is locked after too many wrong tries. Set a new ADMIN_PASSWORD in Render to unlock it.',
+          locked: true
+        });
       }
-      const account = await checkCredentials(pool, email.replaceAll('\0', ''), password);
-      if (!account) return res.status(401).json({ error: 'Email or password is incorrect.' });
-      await startSession(pool, res, account.id, config.production);
-      res.json({ email: account.email });
-    });
+      if (attempt.wait) res.set('Retry-After', String(attempt.wait));
+      res.status(status).json({ error, retryAfter: attempt.wait });
+    };
+    if (!attempt.allowed) return refuse(429, 'Too many wrong tries. Please wait before trying again.');
+
+    const account = await checkCredentials(pool, email.replaceAll('\0', ''), password);
+    if (!account) return refuse(401, 'Email or password is incorrect.');
+    await clearLoginAttempts(pool, address);
+    await startSession(pool, res, account.id, config.production);
+    res.json({ email: account.email });
+  });
 
   api.post('/auth/logout', async (req, res) => {
     await endSession(pool, req, res, config.production);
