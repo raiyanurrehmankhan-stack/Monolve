@@ -140,7 +140,7 @@ test('expired sessions are refused', async () => {
 test('wrong passwords bring growing waits, then a lock', async () => {
   const skipWait = () => pool.query("UPDATE login_attempts SET blocked_until = now() WHERE address = $1", [`10.0.0.${ip}`]);
   const waits = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 19; i++) {
     const res = await login('wrong');
     assert.equal(res.status, 401);
     const { retryAfter } = await res.json();
@@ -152,7 +152,13 @@ test('wrong passwords bring growing waits, then a lock', async () => {
       await skipWait();
     }
   }
-  assert.deepEqual(waits, [null, null, null, null, 15, 30, 60, 300, 900]);
+  assert.deepEqual(waits, [
+    null, null, null, null, 15,
+    null, null, null, null, 30,
+    null, null, null, 60,
+    null, null, 300,
+    null, 900
+  ]);
   assert.equal((await (await login('wrong')).json()).locked, true);
   assert.equal((await (await login()).json()).locked, true);
 
@@ -168,7 +174,7 @@ test('a successful login or a quiet day restarts the count', async () => {
   for (let i = 0; i < 4; i++) await login('wrong');
   assert.equal((await login()).status, 200);
   assert.equal((await (await login('wrong')).json()).retryAfter, null);
-  await pool.query("UPDATE login_attempts SET failures = 9, last_attempt = now() - interval '25 hours' WHERE address = $1", [`10.0.0.${ip}`]);
+  await pool.query("UPDATE login_attempts SET failures = 19, last_attempt = now() - interval '25 hours' WHERE address = $1", [`10.0.0.${ip}`]);
   assert.equal((await (await login('wrong')).json()).retryAfter, null);
 });
 

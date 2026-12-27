@@ -35,11 +35,12 @@ export async function syncAdmin(pool, { adminEmail, adminPassword }) {
   await pool.query('DELETE FROM login_attempts'); // a new password also lifts every lock
 }
 
-// Four free tries, then growing waits, then a lock that only a new password lifts.
+// Each round allows fewer tries (5, 5, 4, 3, 2) and ends in a longer wait. One more wrong
+// try after the last wait locks sign-in until a new password is set.
 // Counted per visitor address and not per account, because the admin email is public:
 // otherwise any stranger could lock the owner out.
-const FREE_TRIES = 4;
-const WAITS = [15, 30, 60, 300, 900];
+const WAIT_AFTER = { 5: 15, 10: 30, 14: 60, 17: 300, 19: 900 }; // total wrong tries: seconds
+const LOCK_AFTER = 20;
 
 // Counts the try before the password is checked, so parallel requests cannot skip a wait.
 // Returns { allowed, locked, wait } where wait is in seconds.
@@ -50,15 +51,15 @@ export async function countLoginAttempt(pool, address) {
        last_attempt = now(),
        failures = CASE WHEN a.last_attempt < now() - interval '24 hours' THEN 1 ELSE a.failures + 1 END,
        blocked_until = CASE
-         WHEN a.last_attempt < now() - interval '24 hours' OR a.failures < $2 THEN NULL
-         WHEN a.failures - $2 >= cardinality($3::int[]) THEN 'infinity'::timestamptz
-         ELSE now() + make_interval(secs => ($3::int[])[a.failures - $2 + 1]) END
+         WHEN a.last_attempt < now() - interval '24 hours' THEN NULL
+         WHEN a.failures + 1 >= $2 THEN 'infinity'::timestamptz
+         ELSE now() + make_interval(secs => ($3::jsonb ->> (a.failures + 1)::text)::int) END
      WHERE a.blocked_until IS NULL OR a.blocked_until <= now()
      RETURNING failures`,
-    [address, FREE_TRIES, WAITS]);
+    [address, LOCK_AFTER, JSON.stringify(WAIT_AFTER)]);
   if (counted) {
-    const step = counted.failures - FREE_TRIES - 1;
-    return { allowed: true, locked: step >= WAITS.length, wait: WAITS[step] ?? null };
+    const { failures } = counted;
+    return { allowed: true, locked: failures >= LOCK_AFTER, wait: WAIT_AFTER[failures] ?? null };
   }
   const { rows: [blocked] } = await pool.query(
     `SELECT blocked_until = 'infinity' AS locked,

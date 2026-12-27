@@ -69,7 +69,8 @@ Free plan limits: the service sleeps after 15 minutes without traffic, so the ne
 
 - **Site text, email address, demo links:** the arrays and `CONFIG` at the top of `frontend/script.js`.
 - **Admin email or password:** change it on Render's Environment page. The account updates on restart and all sessions end.
-- **Sign-in limits:** from the 5th wrong password the waits are 15 seconds, 30 seconds, 1, 5 and 15 minutes. The 10th
-  locks sign-in from that internet connection until `ADMIN_PASSWORD` is changed. Other connections are not affected.
+- **Sign-in limits:** the waits are 15 seconds after 5 wrong passwords in total, 30 seconds after 10, 1 minute after 14,
+  5 minutes after 17 and 15 minutes after 19. The 20th locks sign-in from that internet connection until `ADMIN_PASSWORD`
+  is changed. Other connections are not affected.
 - **Database changes:** add a new numbered file to `backend/migrations/`. Never edit one that has been deployed.
 - **Dependencies:** run `npm outdated` and `npm audit` in `backend/`, then the tests.
