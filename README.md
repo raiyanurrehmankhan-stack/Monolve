@@ -7,6 +7,7 @@ A static frontend and a Node.js API, served together by one web service, with a 
 ```
 frontend/            Website (HTML, CSS, JavaScript, no build step)
   index.html, style.css, script.js, assets/
+  syntriq/                       demo page for Syntriq
   admin/             Enquiry inbox, at /admin
 backend/             Express API, also serves frontend/
   src/               server, app (routes), auth, db, validation, config, logger
@@ -68,6 +69,7 @@ Free plan limits: the service sleeps after 15 minutes without traffic, so the ne
 ## Maintain
 
 - **Site text, email address, demo links:** the arrays and `CONFIG` at the top of `frontend/script.js`.
+- **Syntriq demo page:** `frontend/syntriq/`. Its pictures are real Syntriq screens with made-up data. Never use screens from a real gym.
 - **Admin email or password:** change it on Render's Environment page. The account updates on restart and all sessions end.
 - **Sign-in limits:** the waits are 15 seconds after 5 wrong passwords in total, 30 seconds after 10, 1 minute after 14,
   5 minutes after 17 and 15 minutes after 19. The 20th locks sign-in from that internet connection until `ADMIN_PASSWORD`

@@ -4,7 +4,7 @@ const CONFIG = {
   linkedin: "https://www.linkedin.com/company/monolve/",
   caresyncUrl: "https://caresync-frontend-six.vercel.app/",
   focusnestUrl: "https://focus-nestt-red.vercel.app/",
-  gymUrl: ""                                         // paste gym system demo link when ready
+  syntriqUrl: "/syntriq/"                            // demo page on this website
 };
 // =============================
 
@@ -19,7 +19,7 @@ const services = [
 const products = [
   ["CareSync", "Hospital and pharmacy management combined in one system, so patients and staff deal with one flow instead of two.", CONFIG.caresyncUrl, "Demo coming soon", "Our first project"],
   ["FocusNest", "A progressive web app that helps people recover their focus and manage screen time.", CONFIG.focusnestUrl, "Live demo"],
-  ["Gym Management System", "A feature-rich platform for running a gym: members, plans, attendance and more, in a single place.", CONFIG.gymUrl, "Demo coming soon"]
+  ["Syntriq", "Gym management for gym owners: members, plans, payments, attendance and reports in a single place.", CONFIG.syntriqUrl, "Demo coming soon", "For gyms"]
 ];
 
 const steps = [
@@ -38,7 +38,7 @@ el("products-list").innerHTML = products.map(([name, desc, url, label, highlight
   <article class="product">
     <div><h3>${name}</h3><span class="tag ${url ? "" : "soon"}">${url ? "Live" : "In progress"}${highlight ? " · " + highlight : ""}</span></div>
     <p>${desc}</p>
-    ${url ? `<a class="link" href="${url}" target="_blank" rel="noopener" aria-label="View live demo of ${name}">View live demo</a>` : `<span class="note">${label}</span>`}
+    ${url ? `<a class="link" href="${url}" ${url.startsWith("/") ? "" : `target="_blank" rel="noopener"`} aria-label="View demo of ${name}">${url.startsWith("/") ? "See the demo" : "View live demo"}</a>` : `<span class="note">${label}</span>`}
   </article>`).join("");
 
 el("steps-list").innerHTML = steps.map(([t, d]) =>
@@ -51,6 +51,11 @@ el("year").textContent = new Date().getFullYear();
 // Contact form
 const form = el("enquiry-form");
 const formStatus = el("form-status");
+
+// Links such as /?about=Syntriq#contact start the message for the visitor.
+if (new URLSearchParams(location.search).get("about") === "Syntriq") {
+  form.elements.message.value = "I run a gym and would like a demo of Syntriq.";
+}
 
 const showErrors = (fields = {}) => {
   for (const name of ["name", "email", "company", "message"]) {
