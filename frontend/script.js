@@ -48,6 +48,10 @@ el("mail-btn").href = "mailto:" + CONFIG.email + "?subject=Project%20enquiry%20f
 el("li-btn").href = CONFIG.linkedin;
 el("year").textContent = new Date().getFullYear();
 
+// Replay the drawing at the top each time it comes back into view, and rest it while it is out of view.
+const heroArt = document.querySelector(".hero-art");
+new IntersectionObserver(([entry]) => heroArt.classList.toggle("off", !entry.isIntersecting)).observe(heroArt);
+
 // Contact form
 const form = el("enquiry-form");
 const formStatus = el("form-status");

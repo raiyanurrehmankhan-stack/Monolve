@@ -36,9 +36,22 @@ a{color:inherit}
 .hero-art{width:100%;height:auto;overflow:visible}
 .tangle path,.one{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.2s ease-out .2s forwards}
 .one{animation-delay:1.3s;animation-duration:1.4s}
-.dot{opacity:0;animation:pop .4s ease-out 2.6s forwards}
+.dot{opacity:0;transform-origin:590px 262px;animation:pop .4s ease-out 2.6s forwards,beat 3s ease-in-out 5.1s infinite}
+/* light that keeps running along the strings into the one line */
+.flow{opacity:0;animation:pop .6s ease-out 2.6s forwards}
+.flow path{stroke:#67E8F9;stroke-width:3;stroke-dasharray:.1 .9;stroke-dashoffset:.1;animation:flow 3s linear 2.6s infinite}
+.flow path:nth-child(2){animation-delay:3.2s}
+.flow path:nth-child(3){animation-delay:3.8s}
+.flow path:nth-child(4){animation-delay:4.4s}
+.flow path:nth-child(5){animation-delay:5s}
+.flow .flow-one{stroke:#fff;stroke-opacity:.75;stroke-width:5;stroke-dasharray:.14 .36;stroke-dashoffset:.14;animation:flow-one 1.5s linear 3.6s infinite}
+/* set by script.js while the drawing is off screen, so it starts again on the way back */
+.hero-art.off *{animation:none}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes pop{to{opacity:1}}
+@keyframes flow{from{stroke-dashoffset:.1}to{stroke-dashoffset:-.9}}
+@keyframes flow-one{from{stroke-dashoffset:.14}to{stroke-dashoffset:-.36}}
+@keyframes beat{50%{transform:scale(1.35)}}
 
 /* sections */
 .section{padding:88px 0}
@@ -132,4 +145,5 @@ button.btn:disabled{opacity:.6;cursor:default}
   html{scroll-behavior:auto}
   .tangle path,.one{animation:none;stroke-dashoffset:0}
   .dot{animation:none;opacity:1}
+  .flow{display:none}
 }
