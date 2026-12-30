@@ -70,6 +70,7 @@ Free plan limits: the service sleeps after 15 minutes without traffic, so the ne
 
 - **Site text, email address, demo links:** the arrays and `CONFIG` at the top of `frontend/script.js`.
 - **Syntriq demo page:** `frontend/syntriq/`. Its pictures are real Syntriq screens with made-up data. Never use screens from a real gym.
+  The live demo it links to is the Render service `syntriq-demo`, kept in the Syntriq repository under `demo/`.
 - **Admin email or password:** change it on Render's Environment page. The account updates on restart and all sessions end.
 - **Sign-in limits:** the waits are 15 seconds after 5 wrong passwords in total, 30 seconds after 10, 1 minute after 14,
   5 minutes after 17 and 15 minutes after 19. The 20th locks sign-in from that internet connection until `ADMIN_PASSWORD`

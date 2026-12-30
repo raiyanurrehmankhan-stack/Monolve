@@ -23,6 +23,7 @@ export function createApp({ pool, config, state }) {
         styleSrc: ["'self'", 'https://fonts.googleapis.com'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com'],
         imgSrc: ["'self'", 'data:'],
+        connectSrc: ["'self'", 'https://syntriq-demo.onrender.com'], // frontend/syntriq/wake.js
         frameAncestors: ["'none'"],
         upgradeInsecureRequests: config.production ? [] : null
       }

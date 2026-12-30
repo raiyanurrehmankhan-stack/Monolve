@@ -38,7 +38,7 @@ el("products-list").innerHTML = products.map(([name, desc, url, label, highlight
   <article class="product">
     <div><h3>${name}</h3><span class="tag ${url ? "" : "soon"}">${url ? "Live" : "In progress"}${highlight ? " · " + highlight : ""}</span></div>
     <p>${desc}</p>
-    ${url ? `<a class="link" href="${url}" ${url.startsWith("/") ? "" : `target="_blank" rel="noopener"`} aria-label="View demo of ${name}">${url.startsWith("/") ? "See the demo" : "View live demo"}</a>` : `<span class="note">${label}</span>`}
+    ${url ? `<a class="link" href="${url}" ${url.startsWith("/") ? "" : `target="_blank" rel="noopener"`} aria-label="View demo of ${name}">${url.startsWith("/") ? "Try the demo" : "View live demo"}</a>` : `<span class="note">${label}</span>`}
   </article>`).join("");
 
 el("steps-list").innerHTML = steps.map(([t, d]) =>
@@ -54,7 +54,7 @@ const formStatus = el("form-status");
 
 // Links such as /?about=Syntriq#contact start the message for the visitor.
 if (new URLSearchParams(location.search).get("about") === "Syntriq") {
-  form.elements.message.value = "I run a gym and would like a demo of Syntriq.";
+  form.elements.message.value = "I run a gym and am interested in Syntriq.";
 }
 
 const showErrors = (fields = {}) => {
