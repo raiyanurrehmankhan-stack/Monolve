@@ -2,6 +2,7 @@
 const CONFIG = {
   email: "raiyanurrehmankhan@gmail.com",           // replace with hello@yourdomain once you have it
   linkedin: "https://www.linkedin.com/company/monolve/",
+  instagram: "https://www.instagram.com/monolve.pk/",
   caresyncUrl: "https://caresync-frontend-six.vercel.app/",
   focusnestUrl: "https://focus-nestt-red.vercel.app/",
   syntriqUrl: "/syntriq/"                            // demo page on this website
@@ -46,6 +47,7 @@ el("steps-list").innerHTML = steps.map(([t, d]) =>
 
 el("mail-btn").href = "mailto:" + CONFIG.email + "?subject=Project%20enquiry%20for%20Monolve";
 el("li-btn").href = CONFIG.linkedin;
+el("ig-btn").href = CONFIG.instagram;
 el("year").textContent = new Date().getFullYear();
 
 // Replay the drawing at the top each time it comes back into view, and rest it while it is out of view.
